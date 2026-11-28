@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import responseHandler from "../../utils/response-handler";
-import type { ISignupPayload } from "./auth.interface";
+import type { ILoginPayload, ISignupPayload } from "./auth.interface";
 import authService from "./auth.service";
 
 const signup = async (req: Request, res: Response) => {
@@ -13,8 +13,19 @@ const signup = async (req: Request, res: Response) => {
   });
 };
 
+const login = async (req: Request, res: Response) => {
+  const result = await authService.login(req.body as ILoginPayload);
+
+  return responseHandler(res, {
+    statusCode: 200,
+    message: "Login successful",
+    data: result,
+  });
+};
+
 const authController = {
   signup,
+  login,
 };
 
 export default authController;

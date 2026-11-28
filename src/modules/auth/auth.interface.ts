@@ -8,6 +8,11 @@ export interface ISignupPayload {
   role: TRole;
 }
 
+export interface ILoginPayload {
+  email: string;
+  password: string;
+}
+
 export interface IUserRow extends QueryResultRow {
   id: number;
   name: string;
@@ -34,4 +39,16 @@ export interface IUserResponse {
   role: TRole;
   created_at: string;
   updated_at: string;
+}
+
+export interface IAuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: TRole;
+}
+
+export interface ILoginResponse {
+  token: string;
+  user: IAuthUser;
 }
