@@ -18,8 +18,8 @@ export const initNeonDB = async () => {
       password   VARCHAR(255) NOT NULL,
       role       VARCHAR(30) NOT NULL DEFAULT 'attendee'
                   CHECK (role IN ('attendee', 'organizer')),
-      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
 
@@ -29,7 +29,7 @@ export const initNeonDB = async () => {
       title           VARCHAR(255) NOT NULL,
       description     TEXT NOT NULL,
       category        VARCHAR(100) NOT NULL,
-      date            TIMESTAMP NOT NULL,
+      date            TIMESTAMPTZ NOT NULL,
       location        TEXT NOT NULL,
       total_seats     INT NOT NULL CHECK (total_seats > 0),
       available_seats INT NOT NULL CHECK (
@@ -40,8 +40,8 @@ export const initNeonDB = async () => {
       price           NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
       organizer_id    INT NOT NULL
                       REFERENCES users(id) ON DELETE RESTRICT,
-      created_at      TIMESTAMP NOT NULL DEFAULT NOW(),
-      updated_at      TIMESTAMP NOT NULL DEFAULT NOW()
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
 
@@ -56,8 +56,8 @@ export const initNeonDB = async () => {
       total_price    NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
       status         VARCHAR(30) NOT NULL DEFAULT 'confirmed'
                       CHECK (status IN ('confirmed', 'cancelled')),
-      created_at     TIMESTAMP NOT NULL DEFAULT NOW(),
-      updated_at     TIMESTAMP NOT NULL DEFAULT NOW()
+      created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
 
