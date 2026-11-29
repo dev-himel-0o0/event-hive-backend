@@ -5,6 +5,7 @@ import config from "./config/env";
 import globalErrorHandler from "./middleware/error.middleware";
 import notFoundHandler from "./middleware/not-found.middleware";
 import authRouter from "./modules/auth/auth.route";
+import eventRouter from "./modules/event/event.route";
 
 const app: Express = express();
 
@@ -19,6 +20,7 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 app.use(`${config.apiVersion}/auth`, authRouter);
+app.use(`${config.apiVersion}/events`, eventRouter);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);

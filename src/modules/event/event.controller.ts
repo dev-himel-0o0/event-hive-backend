@@ -1,0 +1,29 @@
+import type { Request, Response } from "express";
+import { AUTH_MESSAGE } from "../../constants";
+import { AppError } from "../../utils/app-error";
+import responseHandler from "../../utils/response-handler";
+import type { ICreateEventPayload } from "./event.interface";
+import eventService from "./event.service";
+
+const createEvent = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, AUTH_MESSAGE.missingOrInvalidToken);
+  }
+
+  const event = await eventService.createEvent(
+    req.body as ICreateEventPayload,
+    req.user.id,
+  );
+
+  return responseHandler(res, {
+    statusCode: 201,
+    message: "Event created successfully",
+    data: event,
+  });
+};
+
+const eventController = {
+  createEvent,
+};
+
+export default eventController;

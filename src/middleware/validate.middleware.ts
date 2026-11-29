@@ -52,6 +52,7 @@ const validate =
     }
 
     if (errors.length > 0) {
+      // The spec's standard error response uses "Validation Error" exactly.
       throw new AppError(400, "Validation Error", errors);
     }
 
