@@ -33,6 +33,18 @@ export interface IEventRow extends QueryResultRow {
   updated_at: Date | string;
 }
 
+export interface IEventWithOrganizerRow extends IEventRow {
+  organizer_user_id: number;
+  organizer_name: string;
+  organizer_email: string;
+}
+
+export interface IEventOrganizerResponse {
+  id: number;
+  name: string;
+  email: string;
+}
+
 export interface IEventResponse {
   id: number;
   title: string;
@@ -46,4 +58,8 @@ export interface IEventResponse {
   organizer_id: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface IEventDetailsResponse extends IEventResponse {
+  organizer: IEventOrganizerResponse;
 }

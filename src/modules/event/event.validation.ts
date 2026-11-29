@@ -17,11 +17,21 @@ const isValidIsoDate = (value: string): boolean => {
 export const getAllEventsQuerySchema = z.object({
   search: z.preprocess(
     (value) => (Array.isArray(value) ? value[0] : value),
-    z
-      .string({ error: "Search must be a string" })
-      .trim()
-      .optional(),
+    z.string({ error: "Search must be a string" }).trim().optional(),
   ),
+});
+
+const MAX_EVENT_ID = 2_147_483_647;
+
+export const getEventByIdParamsSchema = z.object({
+  id: z.string({ error: "Event id is required" }).refine((value) => {
+    if (!/^\d+$/.test(value)) {
+      return false;
+    }
+
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 && id <= MAX_EVENT_ID;
+  }, "Event id must be a positive integer"),
 });
 
 export const createEventSchema = z.object({

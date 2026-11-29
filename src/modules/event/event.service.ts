@@ -1,7 +1,10 @@
+import { AppError } from "../../utils/app-error";
 import type {
   ICreateEventPayload,
+  IEventDetailsResponse,
   IEventResponse,
   IEventRow,
+  IEventWithOrganizerRow,
 } from "./event.interface";
 import eventRepository from "./event.repository";
 
@@ -25,6 +28,23 @@ const toEventResponse = (event: IEventRow): IEventResponse => ({
   created_at: toIsoString(event.created_at),
   updated_at: toIsoString(event.updated_at),
 });
+
+const toEventDetailsResponse = (
+  event: IEventWithOrganizerRow,
+): IEventDetailsResponse => {
+  const { created_at, updated_at, ...eventFields } = toEventResponse(event);
+
+  return {
+    ...eventFields,
+    organizer: {
+      id: event.organizer_user_id,
+      name: event.organizer_name,
+      email: event.organizer_email,
+    },
+    created_at,
+    updated_at,
+  };
+};
 
 const createEvent = async (
   payload: ICreateEventPayload,
@@ -51,9 +71,20 @@ const getAllEvents = async (search?: string): Promise<IEventResponse[]> => {
   return events.map(toEventResponse);
 };
 
+const getEventById = async (id: number): Promise<IEventDetailsResponse> => {
+  const event = await eventRepository.findById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return toEventDetailsResponse(event);
+};
+
 const eventService = {
   createEvent,
   getAllEvents,
+  getEventById,
 };
 
 export default eventService;
