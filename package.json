@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Event &amp; Ticket Booking Platform.  A scalable, modular backend platform for managing community events, ticket reservations with seat-count inventory, and role-based event organization.",
   "author": {
-    "name": "himel",
+    "name": "Himel",
     "email": "dev.himel.0@gmail.com"
   },
   "engines": {
