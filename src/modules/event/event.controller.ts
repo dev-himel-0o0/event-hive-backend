@@ -5,6 +5,7 @@ import responseHandler from "../../utils/response-handler";
 import type {
   ICreateEventPayload,
   IGetAllEventsQuery,
+  IUpdateEventPayload,
 } from "./event.interface";
 import eventService from "./event.service";
 
@@ -47,10 +48,30 @@ const getEventById = async (req: Request, res: Response) => {
   });
 };
 
+const updateEvent = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, AUTH_MESSAGE.missingOrInvalidToken);
+  }
+
+  const id = Number(req.params.id);
+  const event = await eventService.updateEvent(
+    id,
+    req.body as IUpdateEventPayload,
+    req.user,
+  );
+
+  return responseHandler(res, {
+    statusCode: 200,
+    message: "Event updated successfully",
+    data: event,
+  });
+};
+
 const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEvent,
 };
 
 export default eventController;

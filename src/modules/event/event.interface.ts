@@ -18,6 +18,20 @@ export interface IGetAllEventsQuery {
   search?: string;
 }
 
+export interface IUpdateEventPayload {
+  title?: string;
+  description?: string;
+  category?: string;
+  date?: string;
+  location?: string;
+  total_seats?: number;
+  price?: number;
+}
+
+export interface IUpdateEventInput extends IUpdateEventPayload {
+  available_seats?: number;
+}
+
 export interface IEventRow extends QueryResultRow {
   id: number;
   title: string;

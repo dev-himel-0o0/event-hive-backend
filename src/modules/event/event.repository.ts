@@ -3,6 +3,7 @@ import type {
   ICreateEventInput,
   IEventRow,
   IEventWithOrganizerRow,
+  IUpdateEventInput,
 } from "./event.interface";
 
 const create = async (payload: ICreateEventInput): Promise<IEventRow> => {
@@ -143,10 +144,82 @@ const findById = async (id: number): Promise<IEventWithOrganizerRow | null> => {
   return result.rows[0] ?? null;
 };
 
+const sumConfirmedTickets = async (eventId: number): Promise<number> => {
+  const result = await pool.query<{ sold: number }>(
+    `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+     FROM bookings
+     WHERE event_id = $1
+       AND status = 'confirmed'`,
+    [eventId],
+  );
+
+  return result.rows[0]?.sold ?? 0;
+};
+
+const updateById = async (
+  id: number,
+  payload: IUpdateEventInput,
+): Promise<IEventRow | null> => {
+  const values: (string | number)[] = [];
+  const assignments: string[] = [];
+
+  const addAssignment = (column: string, value: string | number): void => {
+    values.push(value);
+    assignments.push(`${column} = $${values.length}`);
+  };
+
+  if (payload.title !== undefined) addAssignment("title", payload.title);
+  if (payload.description !== undefined) {
+    addAssignment("description", payload.description);
+  }
+  if (payload.category !== undefined) {
+    addAssignment("category", payload.category);
+  }
+  if (payload.date !== undefined) addAssignment("date", payload.date);
+  if (payload.location !== undefined) addAssignment("location", payload.location);
+  if (payload.total_seats !== undefined) {
+    addAssignment("total_seats", payload.total_seats);
+  }
+  if (payload.available_seats !== undefined) {
+    addAssignment("available_seats", payload.available_seats);
+  }
+  if (payload.price !== undefined) addAssignment("price", payload.price);
+
+  if (assignments.length === 0) {
+    throw new Error("No fields to update");
+  }
+
+  values.push(id);
+
+  const result = await pool.query<IEventRow>(
+    `UPDATE events
+     SET ${assignments.join(", ")}, updated_at = NOW()
+     WHERE id = $${values.length}
+     RETURNING
+       id,
+       title,
+       description,
+       category,
+       date,
+       location,
+       total_seats,
+       available_seats,
+       price,
+       organizer_id,
+       created_at,
+       updated_at`,
+    values,
+  );
+
+  return result.rows[0] ?? null;
+};
+
 const eventRepository = {
   create,
   findAll,
   findById,
+  sumConfirmedTickets,
+  updateById,
 };
 
 export default eventRepository;

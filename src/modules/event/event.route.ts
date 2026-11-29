@@ -7,8 +7,9 @@ import validate from "../../middleware/validate.middleware";
 import eventController from "./event.controller";
 import {
   createEventSchema,
+  eventIdParamsSchema,
   getAllEventsQuerySchema,
-  getEventByIdParamsSchema,
+  updateEventSchema,
 } from "./event.validation";
 
 const eventRouter: Router = express.Router();
@@ -21,8 +22,15 @@ eventRouter.get(
 
 eventRouter.get(
   "/:id",
-  validate({ params: getEventByIdParamsSchema }),
+  validate({ params: eventIdParamsSchema }),
   eventController.getEventById,
+);
+
+eventRouter.patch(
+  "/:id",
+  authenticate,
+  validate({ params: eventIdParamsSchema, body: updateEventSchema }),
+  eventController.updateEvent,
 );
 
 eventRouter.post(

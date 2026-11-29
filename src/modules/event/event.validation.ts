@@ -23,7 +23,7 @@ export const getAllEventsQuerySchema = z.object({
 
 const MAX_EVENT_ID = 2_147_483_647;
 
-export const getEventByIdParamsSchema = z.object({
+export const eventIdParamsSchema = z.object({
   id: z.string({ error: "Event id is required" }).refine((value) => {
     if (!/^\d+$/.test(value)) {
       return false;
@@ -73,3 +73,10 @@ export const createEventSchema = z.object({
       "Price must have at most 2 decimal places",
     ),
 });
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    "At least one field is required",
+  );

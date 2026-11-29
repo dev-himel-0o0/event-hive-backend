@@ -1,3 +1,5 @@
+import { USER_ROLE } from "../../constants";
+import type { IJwtPayload } from "../../types";
 import { AppError } from "../../utils/app-error";
 import type {
   ICreateEventPayload,
@@ -5,6 +7,7 @@ import type {
   IEventResponse,
   IEventRow,
   IEventWithOrganizerRow,
+  IUpdateEventPayload,
 } from "./event.interface";
 import eventRepository from "./event.repository";
 
@@ -81,10 +84,55 @@ const getEventById = async (id: number): Promise<IEventDetailsResponse> => {
   return toEventDetailsResponse(event);
 };
 
+const updateEvent = async (
+  id: number,
+  payload: IUpdateEventPayload,
+  user: IJwtPayload,
+): Promise<IEventResponse> => {
+  const event = await eventRepository.findById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (user.role !== USER_ROLE.organizer || event.organizer_id !== user.id) {
+    throw new AppError(403, "You are not allowed to update this event");
+  }
+
+  let availableSeats: number | undefined;
+
+  if (payload.total_seats !== undefined) {
+    const soldTickets = await eventRepository.sumConfirmedTickets(id);
+    availableSeats = payload.total_seats - soldTickets;
+
+    if (availableSeats < 0) {
+      throw new AppError(
+        400,
+        "Total seats cannot be less than the number of tickets already sold",
+      );
+    }
+  }
+
+  const updatedEvent = await eventRepository.updateById(id, {
+    ...payload,
+    ...(payload.date !== undefined
+      ? { date: new Date(payload.date).toISOString() }
+      : {}),
+    ...(availableSeats !== undefined ? { available_seats: availableSeats } : {}),
+  });
+
+  if (!updatedEvent) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return toEventResponse(updatedEvent);
+};
+
 const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEvent,
 };
 
 export default eventService;
