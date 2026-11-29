@@ -2,7 +2,10 @@ import type { Request, Response } from "express";
 import { AUTH_MESSAGE } from "../../constants";
 import { AppError } from "../../utils/app-error";
 import responseHandler from "../../utils/response-handler";
-import type { ICreateEventPayload } from "./event.interface";
+import type {
+  ICreateEventPayload,
+  IGetAllEventsQuery,
+} from "./event.interface";
 import eventService from "./event.service";
 
 const createEvent = async (req: Request, res: Response) => {
@@ -22,8 +25,20 @@ const createEvent = async (req: Request, res: Response) => {
   });
 };
 
+const getAllEvents = async (_req: Request, res: Response) => {
+  const { search } = res.locals.query as IGetAllEventsQuery;
+  const events = await eventService.getAllEvents(search);
+
+  return responseHandler(res, {
+    statusCode: 200,
+    message: "Events retrieved successfully",
+    data: events,
+  });
+};
+
 const eventController = {
   createEvent,
+  getAllEvents,
 };
 
 export default eventController;

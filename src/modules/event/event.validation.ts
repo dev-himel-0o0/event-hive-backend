@@ -14,6 +14,16 @@ const isValidIsoDate = (value: string): boolean => {
   return matchesIsoFormat && !Number.isNaN(new Date(value).getTime());
 };
 
+export const getAllEventsQuerySchema = z.object({
+  search: z.preprocess(
+    (value) => (Array.isArray(value) ? value[0] : value),
+    z
+      .string({ error: "Search must be a string" })
+      .trim()
+      .optional(),
+  ),
+});
+
 export const createEventSchema = z.object({
   title: z
     .string({ error: "Title is required" })

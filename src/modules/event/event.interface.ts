@@ -14,6 +14,10 @@ export interface ICreateEventInput extends ICreateEventPayload {
   organizer_id: number;
 }
 
+export interface IGetAllEventsQuery {
+  search?: string;
+}
+
 export interface IEventRow extends QueryResultRow {
   id: number;
   title: string;

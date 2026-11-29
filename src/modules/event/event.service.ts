@@ -44,8 +44,16 @@ const createEvent = async (
   return toEventResponse(event);
 };
 
+const getAllEvents = async (search?: string): Promise<IEventResponse[]> => {
+  const normalizedSearch = search?.trim();
+  const events = await eventRepository.findAll(normalizedSearch);
+
+  return events.map(toEventResponse);
+};
+
 const eventService = {
   createEvent,
+  getAllEvents,
 };
 
 export default eventService;

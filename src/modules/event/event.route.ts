@@ -5,9 +5,18 @@ import authorize from "../../middleware/role.middleware";
 import validate from "../../middleware/validate.middleware";
 import { USER_ROLE } from "../../constants";
 import eventController from "./event.controller";
-import { createEventSchema } from "./event.validation";
+import {
+  createEventSchema,
+  getAllEventsQuerySchema,
+} from "./event.validation";
 
 const eventRouter: Router = express.Router();
+
+eventRouter.get(
+  "/",
+  validate({ query: getAllEventsQuerySchema }),
+  eventController.getAllEvents,
+);
 
 eventRouter.post(
   "/",
