@@ -7,6 +7,8 @@ import { createBookingSchema } from "./booking.validation";
 
 const bookingRouter: Router = express.Router();
 
+bookingRouter.get("/", authenticate, bookingController.getUserBookings);
+
 bookingRouter.post(
   "/",
   authenticate,

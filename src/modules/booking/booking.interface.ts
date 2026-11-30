@@ -36,6 +36,34 @@ export interface IBookingResponse {
   updated_at: string;
 }
 
+export interface IUserBookingRow extends QueryResultRow {
+  id: number;
+  tickets_booked: number;
+  total_price: string | number;
+  status: TBookingStatus;
+  created_at: Date | string;
+  event_id: number;
+  event_title: string;
+  event_date: Date | string;
+  event_location: string;
+}
+
+export interface IUserBookingEventResponse {
+  id: number;
+  title: string;
+  date: string;
+  location: string;
+}
+
+export interface IUserBookingResponse {
+  id: number;
+  event: IUserBookingEventResponse;
+  tickets_booked: number;
+  total_price: string;
+  status: TBookingStatus;
+  created_at: string;
+}
+
 export type TBookingCreationResult =
   | { outcome: "created"; booking: IBookingRow }
   | { outcome: "event_not_found" }

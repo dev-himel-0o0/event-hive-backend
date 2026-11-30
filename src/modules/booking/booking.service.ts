@@ -4,6 +4,8 @@ import type {
   IBookingResponse,
   IBookingRow,
   ICreateBookingPayload,
+  IUserBookingResponse,
+  IUserBookingRow,
 } from "./booking.interface";
 import bookingRepository from "./booking.repository";
 
@@ -25,6 +27,22 @@ const toBookingResponse = (booking: IBookingRow): IBookingResponse => ({
   status: booking.status,
   created_at: toIsoString(booking.created_at),
   updated_at: toIsoString(booking.updated_at),
+});
+
+const toUserBookingResponse = (
+  booking: IUserBookingRow,
+): IUserBookingResponse => ({
+  id: booking.id,
+  event: {
+    id: booking.event_id,
+    title: booking.event_title,
+    date: toIsoString(booking.event_date),
+    location: booking.event_location,
+  },
+  tickets_booked: booking.tickets_booked,
+  total_price: Number(booking.total_price).toFixed(2),
+  status: booking.status,
+  created_at: toIsoString(booking.created_at),
 });
 
 const createBooking = async (
@@ -66,8 +84,17 @@ const createBooking = async (
   return toBookingResponse(result.booking);
 };
 
+const getUserBookings = async (
+  userId: number,
+): Promise<IUserBookingResponse[]> => {
+  const bookings = await bookingRepository.findAllByAttendeeId(userId);
+
+  return bookings.map(toUserBookingResponse);
+};
+
 const bookingService = {
   createBooking,
+  getUserBookings,
 };
 
 export default bookingService;

@@ -2,6 +2,7 @@ import { pool } from "../../config/db";
 import type {
   IBookingEventRow,
   IBookingRow,
+  IUserBookingRow,
   TBookingCreationResult,
 } from "./booking.interface";
 
@@ -113,9 +114,34 @@ const createWithSeatReservation = async (
   }
 };
 
+const findAllByAttendeeId = async (
+  attendeeId: number,
+): Promise<IUserBookingRow[]> => {
+  const result = await pool.query<IUserBookingRow>(
+    `SELECT
+      b.id,
+      b.tickets_booked,
+      b.total_price,
+      b.status,
+      b.created_at,
+      e.id AS event_id,
+      e.title AS event_title,
+      e.date AS event_date,
+      e.location AS event_location
+    FROM bookings b
+    INNER JOIN events e ON e.id = b.event_id
+    WHERE b.attendee_id = $1
+    ORDER BY b.created_at DESC, b.id DESC`,
+    [attendeeId],
+  );
+
+  return result.rows;
+};
+
 const bookingRepository = {
   findEventById,
   createWithSeatReservation,
+  findAllByAttendeeId,
 };
 
 export default bookingRepository;
