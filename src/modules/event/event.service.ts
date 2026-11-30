@@ -118,7 +118,9 @@ const updateEvent = async (
     ...(payload.date !== undefined
       ? { date: new Date(payload.date).toISOString() }
       : {}),
-    ...(availableSeats !== undefined ? { available_seats: availableSeats } : {}),
+    ...(availableSeats !== undefined
+      ? { available_seats: availableSeats }
+      : {}),
   });
 
   if (!updatedEvent) {
@@ -128,11 +130,39 @@ const updateEvent = async (
   return toEventResponse(updatedEvent);
 };
 
+const deleteEvent = async (id: number, user: IJwtPayload): Promise<void> => {
+  const event = await eventRepository.findById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (user.role !== USER_ROLE.organizer || event.organizer_id !== user.id) {
+    throw new AppError(403, "You are not allowed to delete this event");
+  }
+
+  const isDeleted = await eventRepository.deleteIfNoConfirmedBookings(id);
+
+  if (!isDeleted) {
+    const hasConfirmedBookings = await eventRepository.hasConfirmedBookings(id);
+
+    if (hasConfirmedBookings) {
+      throw new AppError(
+        400,
+        "Event cannot be deleted because it has confirmed bookings",
+      );
+    }
+
+    throw new AppError(404, "Event not found");
+  }
+};
+
 const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };
 
 export default eventService;

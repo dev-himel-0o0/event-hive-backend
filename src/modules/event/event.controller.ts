@@ -67,11 +67,27 @@ const updateEvent = async (req: Request, res: Response) => {
   });
 };
 
+const deleteEvent = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, AUTH_MESSAGE.missingOrInvalidToken);
+  }
+
+  const id = Number(req.params.id);
+  await eventService.deleteEvent(id, req.user);
+
+  return responseHandler(res, {
+    statusCode: 200,
+    message: "Event deleted successfully",
+    data: null,
+  });
+};
+
 const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };
 
 export default eventController;

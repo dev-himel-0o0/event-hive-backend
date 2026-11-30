@@ -33,6 +33,13 @@ eventRouter.patch(
   eventController.updateEvent,
 );
 
+eventRouter.delete(
+  "/:id",
+  authenticate,
+  validate({ params: eventIdParamsSchema }),
+  eventController.deleteEvent,
+);
+
 eventRouter.post(
   "/",
   authenticate,

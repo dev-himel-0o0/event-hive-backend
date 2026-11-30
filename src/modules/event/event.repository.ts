@@ -156,6 +156,37 @@ const sumConfirmedTickets = async (eventId: number): Promise<number> => {
   return result.rows[0]?.sold ?? 0;
 };
 
+const hasConfirmedBookings = async (eventId: number): Promise<boolean> => {
+  const result = await pool.query<{ has_confirmed_bookings: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1
+       FROM bookings
+       WHERE event_id = $1
+         AND status = 'confirmed'
+     ) AS has_confirmed_bookings`,
+    [eventId],
+  );
+
+  return result.rows[0]?.has_confirmed_bookings ?? false;
+};
+
+const deleteIfNoConfirmedBookings = async (id: number): Promise<boolean> => {
+  const result = await pool.query(
+    `DELETE FROM events
+     WHERE id = $1
+       AND NOT EXISTS (
+         SELECT 1
+         FROM bookings
+         WHERE event_id = $1
+           AND status = 'confirmed'
+       )
+     RETURNING id`,
+    [id],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+};
+
 const updateById = async (
   id: number,
   payload: IUpdateEventInput,
@@ -176,7 +207,8 @@ const updateById = async (
     addAssignment("category", payload.category);
   }
   if (payload.date !== undefined) addAssignment("date", payload.date);
-  if (payload.location !== undefined) addAssignment("location", payload.location);
+  if (payload.location !== undefined)
+    addAssignment("location", payload.location);
   if (payload.total_seats !== undefined) {
     addAssignment("total_seats", payload.total_seats);
   }
@@ -219,6 +251,8 @@ const eventRepository = {
   findAll,
   findById,
   sumConfirmedTickets,
+  hasConfirmedBookings,
+  deleteIfNoConfirmedBookings,
   updateById,
 };
 
