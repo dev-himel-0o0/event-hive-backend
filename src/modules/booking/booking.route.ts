@@ -3,11 +3,21 @@ import express from "express";
 import authenticate from "../../middleware/auth.middleware";
 import validate from "../../middleware/validate.middleware";
 import bookingController from "./booking.controller";
-import { createBookingSchema } from "./booking.validation";
+import {
+  bookingIdParamsSchema,
+  createBookingSchema,
+} from "./booking.validation";
 
 const bookingRouter: Router = express.Router();
 
 bookingRouter.get("/", authenticate, bookingController.getUserBookings);
+
+bookingRouter.patch(
+  "/:id/cancel",
+  authenticate,
+  validate({ params: bookingIdParamsSchema }),
+  bookingController.cancelBooking,
+);
 
 bookingRouter.post(
   "/",

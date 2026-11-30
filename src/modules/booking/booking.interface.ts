@@ -36,6 +36,10 @@ export interface IBookingResponse {
   updated_at: string;
 }
 
+export interface IBookingWithEventDateRow extends IBookingRow {
+  event_date: Date | string;
+}
+
 export interface IUserBookingRow extends QueryResultRow {
   id: number;
   tickets_booked: number;
@@ -68,3 +72,10 @@ export type TBookingCreationResult =
   | { outcome: "created"; booking: IBookingRow }
   | { outcome: "event_not_found" }
   | { outcome: "insufficient_seats" };
+
+export type TBookingCancellationResult =
+  | { outcome: "cancelled"; booking: IBookingRow }
+  | { outcome: "not_found" }
+  | { outcome: "forbidden" }
+  | { outcome: "already_cancelled" }
+  | { outcome: "event_passed" };

@@ -1,3 +1,4 @@
+import { BOOKING_STATUS } from "../../constants";
 import type { IJwtPayload } from "../../types";
 import { AppError } from "../../utils/app-error";
 import type {
@@ -14,6 +15,9 @@ const OWN_EVENT_MESSAGE = "Organizers cannot book their own events";
 const EVENT_PASSED_MESSAGE = "Event has already passed";
 const INSUFFICIENT_SEATS_MESSAGE =
   "Insufficient available seats for this event";
+const BOOKING_NOT_FOUND_MESSAGE = "Booking not found";
+const BOOKING_FORBIDDEN_MESSAGE = "You are not allowed to cancel this booking";
+const BOOKING_ALREADY_CANCELLED_MESSAGE = "Booking is already cancelled";
 
 const toIsoString = (value: Date | string): string =>
   value instanceof Date ? value.toISOString() : new Date(value).toISOString();
@@ -92,9 +96,56 @@ const getUserBookings = async (
   return bookings.map(toUserBookingResponse);
 };
 
+const cancelBooking = async (
+  bookingId: number,
+  user: IJwtPayload,
+): Promise<IBookingResponse> => {
+  const booking = await bookingRepository.findById(bookingId);
+
+  if (!booking) {
+    throw new AppError(404, BOOKING_NOT_FOUND_MESSAGE);
+  }
+
+  if (booking.attendee_id !== user.id) {
+    throw new AppError(403, BOOKING_FORBIDDEN_MESSAGE);
+  }
+
+  if (booking.status === BOOKING_STATUS.cancelled) {
+    throw new AppError(409, BOOKING_ALREADY_CANCELLED_MESSAGE);
+  }
+
+  if (new Date(booking.event_date).getTime() < Date.now()) {
+    throw new AppError(400, EVENT_PASSED_MESSAGE);
+  }
+
+  const result = await bookingRepository.cancelWithSeatRestoration(
+    bookingId,
+    user.id,
+  );
+
+  if (result.outcome === "not_found") {
+    throw new AppError(404, BOOKING_NOT_FOUND_MESSAGE);
+  }
+
+  if (result.outcome === "forbidden") {
+    throw new AppError(403, BOOKING_FORBIDDEN_MESSAGE);
+  }
+
+  if (result.outcome === "already_cancelled") {
+    throw new AppError(409, BOOKING_ALREADY_CANCELLED_MESSAGE);
+  }
+
+  if (result.outcome === "event_passed") {
+    throw new AppError(400, EVENT_PASSED_MESSAGE);
+  }
+
+  return toBookingResponse(result.booking);
+};
+
 const bookingService = {
   createBooking,
   getUserBookings,
+  cancelBooking,
 };
 
 export default bookingService;

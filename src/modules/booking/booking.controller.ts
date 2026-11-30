@@ -36,9 +36,27 @@ const getUserBookings = async (req: Request, res: Response) => {
   });
 };
 
+const cancelBooking = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, AUTH_MESSAGE.missingOrInvalidToken);
+  }
+
+  const booking = await bookingService.cancelBooking(
+    Number(req.params.id),
+    req.user,
+  );
+
+  return responseHandler(res, {
+    statusCode: 200,
+    message: "Booking cancelled successfully",
+    data: booking,
+  });
+};
+
 const bookingController = {
   createBooking,
   getUserBookings,
+  cancelBooking,
 };
 
 export default bookingController;
