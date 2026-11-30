@@ -1,0 +1,73 @@
+import type { IJwtPayload } from "../../types";
+import { AppError } from "../../utils/app-error";
+import type {
+  IBookingResponse,
+  IBookingRow,
+  ICreateBookingPayload,
+} from "./booking.interface";
+import bookingRepository from "./booking.repository";
+
+const EVENT_NOT_FOUND_MESSAGE = "Event not found";
+const OWN_EVENT_MESSAGE = "Organizers cannot book their own events";
+const EVENT_PASSED_MESSAGE = "Event has already passed";
+const INSUFFICIENT_SEATS_MESSAGE =
+  "Insufficient available seats for this event";
+
+const toIsoString = (value: Date | string): string =>
+  value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+
+const toBookingResponse = (booking: IBookingRow): IBookingResponse => ({
+  id: booking.id,
+  event_id: booking.event_id,
+  attendee_id: booking.attendee_id,
+  tickets_booked: booking.tickets_booked,
+  total_price: Number(booking.total_price).toFixed(2),
+  status: booking.status,
+  created_at: toIsoString(booking.created_at),
+  updated_at: toIsoString(booking.updated_at),
+});
+
+const createBooking = async (
+  payload: ICreateBookingPayload,
+  user: IJwtPayload,
+): Promise<IBookingResponse> => {
+  const event = await bookingRepository.findEventById(payload.event_id);
+
+  if (!event) {
+    throw new AppError(404, EVENT_NOT_FOUND_MESSAGE);
+  }
+
+  if (event.organizer_id === user.id) {
+    throw new AppError(403, OWN_EVENT_MESSAGE);
+  }
+
+  if (new Date(event.date).getTime() < Date.now()) {
+    throw new AppError(400, EVENT_PASSED_MESSAGE);
+  }
+
+  if (event.available_seats < payload.tickets_booked) {
+    throw new AppError(400, INSUFFICIENT_SEATS_MESSAGE);
+  }
+
+  const result = await bookingRepository.createWithSeatReservation(
+    payload.event_id,
+    user.id,
+    payload.tickets_booked,
+  );
+
+  if (result.outcome === "event_not_found") {
+    throw new AppError(404, EVENT_NOT_FOUND_MESSAGE);
+  }
+
+  if (result.outcome === "insufficient_seats") {
+    throw new AppError(400, INSUFFICIENT_SEATS_MESSAGE);
+  }
+
+  return toBookingResponse(result.booking);
+};
+
+const bookingService = {
+  createBooking,
+};
+
+export default bookingService;
