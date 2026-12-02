@@ -1,5 +1,5 @@
 {
-  "name": "event-hive-backend",
+  "name": "eventhive-api",
   "version": "1.0.0",
   "description": "Event &amp; Ticket Booking Platform.  A scalable, modular backend platform for managing community events, ticket reservations with seat-count inventory, and role-based event organization.",
   "author": {
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dev-himel-0o0/event-hive-backend.git"
+    "url": "git+https://github.com/dev-himel-0o0/eventhive-api.git"
   },
   "keywords": [
     "nodejs",
@@ -32,9 +32,9 @@
   ],
   "type": "module",
   "bugs": {
-    "url": "https://github.com/dev-himel-0o0/event-hive-backend/issues"
+    "url": "https://github.com/dev-himel-0o0/eventhive-api/issues"
   },
-  "homepage": "https://github.com/dev-himel-0o0/event-hive-backend#readme",
+  "homepage": "https://github.com/dev-himel-0o0/eventhive-api#readme",
   "dependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",

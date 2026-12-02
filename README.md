@@ -194,8 +194,8 @@ The application connects to PostgreSQL and creates the following tables with `CR
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/dev-himel-0o0/event-hive-backend.git
-cd event-hive-backend
+git clone https://github.com/dev-himel-0o0/eventhive-api.git
+cd eventhive-api
 ```
 
 ### 2. Install dependencies
