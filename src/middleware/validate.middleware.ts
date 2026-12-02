@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import type { ZodType } from "zod";
+import { COMMON_MESSAGE } from "../constants";
 import { AppError, type TErrorDetail } from "../utils/app-error";
 
 type TValidationSchemas = {
@@ -53,7 +54,7 @@ const validate =
 
     if (errors.length > 0) {
       // The spec's standard error response uses "Validation Error" exactly.
-      throw new AppError(400, "Validation Error", errors);
+      throw new AppError(400, COMMON_MESSAGE.validationError, errors);
     }
 
     next();

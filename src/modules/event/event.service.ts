@@ -1,4 +1,4 @@
-import { USER_ROLE } from "../../constants";
+import { COMMON_MESSAGE, EVENT_MESSAGE, USER_ROLE } from "../../constants";
 import type { IJwtPayload } from "../../types";
 import { AppError } from "../../utils/app-error";
 import type {
@@ -78,7 +78,7 @@ const getEventById = async (id: number): Promise<IEventDetailsResponse> => {
   const event = await eventRepository.findById(id);
 
   if (!event) {
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
   return toEventDetailsResponse(event);
@@ -92,11 +92,11 @@ const updateEvent = async (
   const event = await eventRepository.findById(id);
 
   if (!event) {
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
   if (user.role !== USER_ROLE.organizer || event.organizer_id !== user.id) {
-    throw new AppError(403, "You are not allowed to update this event");
+    throw new AppError(403, COMMON_MESSAGE.eventUpdateForbidden);
   }
 
   let availableSeats: number | undefined;
@@ -106,10 +106,7 @@ const updateEvent = async (
     availableSeats = payload.total_seats - soldTickets;
 
     if (availableSeats < 0) {
-      throw new AppError(
-        400,
-        "Total seats cannot be less than the number of tickets already sold",
-      );
+      throw new AppError(400, EVENT_MESSAGE.seatsLessThanSold);
     }
   }
 
@@ -124,7 +121,7 @@ const updateEvent = async (
   });
 
   if (!updatedEvent) {
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
   return toEventResponse(updatedEvent);
@@ -134,11 +131,11 @@ const deleteEvent = async (id: number, user: IJwtPayload): Promise<void> => {
   const event = await eventRepository.findById(id);
 
   if (!event) {
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
   if (user.role !== USER_ROLE.organizer || event.organizer_id !== user.id) {
-    throw new AppError(403, "You are not allowed to delete this event");
+    throw new AppError(403, COMMON_MESSAGE.eventDeleteForbidden);
   }
 
   const isDeleted = await eventRepository.deleteIfNoConfirmedBookings(id);
@@ -147,13 +144,10 @@ const deleteEvent = async (id: number, user: IJwtPayload): Promise<void> => {
     const hasConfirmedBookings = await eventRepository.hasConfirmedBookings(id);
 
     if (hasConfirmedBookings) {
-      throw new AppError(
-        400,
-        "Event cannot be deleted because it has confirmed bookings",
-      );
+      throw new AppError(400, EVENT_MESSAGE.hasConfirmedBookings);
     }
 
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 };
 

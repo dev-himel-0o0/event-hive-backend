@@ -1,29 +1,33 @@
 import { z } from "zod";
-import { USER_ROLE, USER_ROLES } from "../../constants";
+import {
+  AUTH_VALIDATION_MESSAGE,
+  USER_ROLE,
+  USER_ROLES,
+} from "../../constants";
 
 export const loginSchema = z.object({
   email: z
-    .string({ error: "Email is required" })
+    .string({ error: AUTH_VALIDATION_MESSAGE.emailRequired })
     .trim()
-    .pipe(z.email("Invalid email address")),
+    .pipe(z.email(AUTH_VALIDATION_MESSAGE.invalidEmail)),
   password: z
-    .string({ error: "Password is required" })
-    .min(1, "Password is required"),
+    .string({ error: AUTH_VALIDATION_MESSAGE.passwordRequired })
+    .min(1, AUTH_VALIDATION_MESSAGE.passwordRequired),
 });
 
 export const signupSchema = z.object({
   name: z
-    .string({ error: "Name is required" })
+    .string({ error: AUTH_VALIDATION_MESSAGE.nameRequired })
     .trim()
-    .min(1, "Name is required"),
+    .min(1, AUTH_VALIDATION_MESSAGE.nameRequired),
   email: z
-    .string({ error: "Email is required" })
+    .string({ error: AUTH_VALIDATION_MESSAGE.emailRequired })
     .trim()
-    .pipe(z.email("Invalid email address")),
+    .pipe(z.email(AUTH_VALIDATION_MESSAGE.invalidEmail)),
   password: z
-    .string({ error: "Password is required" })
-    .min(1, "Password is required"),
+    .string({ error: AUTH_VALIDATION_MESSAGE.passwordRequired })
+    .min(1, AUTH_VALIDATION_MESSAGE.passwordRequired),
   role: z
-    .enum(USER_ROLES, { error: "Role must be attendee or organizer" })
+    .enum(USER_ROLES, { error: AUTH_VALIDATION_MESSAGE.invalidRole })
     .default(USER_ROLE.attendee),
 });

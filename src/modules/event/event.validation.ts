@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  COMMON_VALIDATION_MESSAGE,
+  EVENT_VALIDATION_MESSAGE,
+} from "../../constants";
 
 const isoDateTimeSchema = z.iso.datetime({ offset: true, local: true });
 const isoDateSchema = z.iso.date();
@@ -17,60 +21,65 @@ const isValidIsoDate = (value: string): boolean => {
 export const getAllEventsQuerySchema = z.object({
   search: z.preprocess(
     (value) => (Array.isArray(value) ? value[0] : value),
-    z.string({ error: "Search must be a string" }).trim().optional(),
+    z
+      .string({ error: EVENT_VALIDATION_MESSAGE.searchMustBeString })
+      .trim()
+      .optional(),
   ),
 });
 
 const MAX_EVENT_ID = 2_147_483_647;
 
 export const eventIdParamsSchema = z.object({
-  id: z.string({ error: "Event id is required" }).refine((value) => {
-    if (!/^\d+$/.test(value)) {
-      return false;
-    }
+  id: z
+    .string({ error: COMMON_VALIDATION_MESSAGE.eventIdRequired })
+    .refine((value) => {
+      if (!/^\d+$/.test(value)) {
+        return false;
+      }
 
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 && id <= MAX_EVENT_ID;
-  }, "Event id must be a positive integer"),
+      const id = Number(value);
+      return Number.isSafeInteger(id) && id > 0 && id <= MAX_EVENT_ID;
+    }, COMMON_VALIDATION_MESSAGE.eventIdPositiveInteger),
 });
 
 export const createEventSchema = z.object({
   title: z
-    .string({ error: "Title is required" })
+    .string({ error: EVENT_VALIDATION_MESSAGE.titleRequired })
     .trim()
-    .min(1, "Title is required")
-    .max(255, "Title must be at most 255 characters"),
+    .min(1, EVENT_VALIDATION_MESSAGE.titleRequired)
+    .max(255, EVENT_VALIDATION_MESSAGE.titleTooLong),
   description: z
-    .string({ error: "Description is required" })
+    .string({ error: EVENT_VALIDATION_MESSAGE.descriptionRequired })
     .trim()
-    .min(1, "Description is required"),
+    .min(1, EVENT_VALIDATION_MESSAGE.descriptionRequired),
   category: z
-    .string({ error: "Category is required" })
+    .string({ error: EVENT_VALIDATION_MESSAGE.categoryRequired })
     .trim()
-    .min(1, "Category is required")
-    .max(100, "Category must be at most 100 characters"),
+    .min(1, EVENT_VALIDATION_MESSAGE.categoryRequired)
+    .max(100, EVENT_VALIDATION_MESSAGE.categoryTooLong),
   date: z
-    .string({ error: "Date is required" })
+    .string({ error: EVENT_VALIDATION_MESSAGE.dateRequired })
     .trim()
-    .min(1, "Date is required")
-    .refine(isValidIsoDate, "Date must be a valid ISO 8601 date"),
+    .min(1, EVENT_VALIDATION_MESSAGE.dateRequired)
+    .refine(isValidIsoDate, EVENT_VALIDATION_MESSAGE.invalidDate),
   location: z
-    .string({ error: "Location is required" })
+    .string({ error: EVENT_VALIDATION_MESSAGE.locationRequired })
     .trim()
-    .min(1, "Location is required"),
+    .min(1, EVENT_VALIDATION_MESSAGE.locationRequired),
   total_seats: z
-    .number({ error: "Total seats is required" })
-    .int("Total seats must be an integer")
-    .positive("Total seats must be greater than 0")
-    .max(2_147_483_647, "Total seats is too large"),
+    .number({ error: EVENT_VALIDATION_MESSAGE.totalSeatsRequired })
+    .int(EVENT_VALIDATION_MESSAGE.totalSeatsInteger)
+    .positive(EVENT_VALIDATION_MESSAGE.totalSeatsPositive)
+    .max(2_147_483_647, EVENT_VALIDATION_MESSAGE.totalSeatsTooLarge),
   price: z
-    .number({ error: "Price is required" })
-    .refine(Number.isFinite, "Price must be a finite number")
-    .min(0, "Price must be 0 or greater")
-    .max(99_999_999.99, "Price is too large")
+    .number({ error: EVENT_VALIDATION_MESSAGE.priceRequired })
+    .refine(Number.isFinite, EVENT_VALIDATION_MESSAGE.priceFinite)
+    .min(0, EVENT_VALIDATION_MESSAGE.priceNonNegative)
+    .max(99_999_999.99, EVENT_VALIDATION_MESSAGE.priceTooLarge)
     .refine(
       hasAtMostTwoDecimalPlaces,
-      "Price must have at most 2 decimal places",
+      EVENT_VALIDATION_MESSAGE.priceDecimalPlaces,
     ),
 });
 
@@ -78,5 +87,5 @@ export const updateEventSchema = createEventSchema
   .partial()
   .refine(
     (data) => Object.keys(data).length > 0,
-    "At least one field is required",
+    EVENT_VALIDATION_MESSAGE.atLeastOneField,
   );

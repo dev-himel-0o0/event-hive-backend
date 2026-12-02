@@ -1,6 +1,6 @@
 import type { Router } from "express";
 import express from "express";
-import { USER_ROLE } from "../../constants";
+import { AUTHORIZATION_MESSAGE, USER_ROLE } from "../../constants";
 import authenticate from "../../middleware/auth.middleware";
 import authorize from "../../middleware/role.middleware";
 import validate from "../../middleware/validate.middleware";
@@ -43,7 +43,7 @@ eventRouter.delete(
 eventRouter.post(
   "/",
   authenticate,
-  authorize([USER_ROLE.organizer], "Caller is not an organizer"),
+  authorize([USER_ROLE.organizer], AUTHORIZATION_MESSAGE.organizerOnly),
   validate({ body: createEventSchema }),
   eventController.createEvent,
 );

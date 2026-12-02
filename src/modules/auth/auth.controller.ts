@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { AUTH_MESSAGE } from "../../constants";
 import responseHandler from "../../utils/response-handler";
 import type { ILoginPayload, ISignupPayload } from "./auth.interface";
 import authService from "./auth.service";
@@ -8,7 +9,7 @@ const signup = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 201,
-    message: "User registered successfully",
+    message: AUTH_MESSAGE.signupSuccess,
     data: user,
   });
 };
@@ -18,7 +19,7 @@ const login = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Login successful",
+    message: AUTH_MESSAGE.loginSuccess,
     data: result,
   });
 };

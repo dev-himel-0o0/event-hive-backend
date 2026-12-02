@@ -1,6 +1,7 @@
 import * as bcrypt from "bcrypt";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import config from "../../config/env";
+import { AUTH_MESSAGE } from "../../constants";
 import type { IJwtPayload } from "../../types";
 import { AppError } from "../../utils/app-error";
 import type {
@@ -12,14 +13,13 @@ import type {
 import authRepository from "./auth.repository";
 
 const SALT_ROUNDS = 10;
-const INVALID_CREDENTIALS_MESSAGE = "Invalid email or password";
 
 const signup = async (payload: ISignupPayload): Promise<IUserResponse> => {
   const { name, email, password, role } = payload;
   const existingUser = await authRepository.findByEmail(email);
 
   if (existingUser) {
-    throw new AppError(409, "Email already registered");
+    throw new AppError(409, AUTH_MESSAGE.emailAlreadyRegistered);
   }
 
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
@@ -46,13 +46,13 @@ const login = async (payload: ILoginPayload): Promise<ILoginResponse> => {
   const user = await authRepository.findByEmail(email);
 
   if (!user) {
-    throw new AppError(401, INVALID_CREDENTIALS_MESSAGE);
+    throw new AppError(401, AUTH_MESSAGE.invalidCredentials);
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    throw new AppError(401, INVALID_CREDENTIALS_MESSAGE);
+    throw new AppError(401, AUTH_MESSAGE.invalidCredentials);
   }
 
   const jwtPayload: IJwtPayload = {

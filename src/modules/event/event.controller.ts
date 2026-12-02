@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { AUTH_MESSAGE } from "../../constants";
+import { AUTH_MESSAGE, COMMON_MESSAGE } from "../../constants";
 import { AppError } from "../../utils/app-error";
 import responseHandler from "../../utils/response-handler";
 import type {
@@ -21,7 +21,7 @@ const createEvent = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 201,
-    message: "Event created successfully",
+    message: COMMON_MESSAGE.eventCreateSuccess,
     data: event,
   });
 };
@@ -32,7 +32,7 @@ const getAllEvents = async (_req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Events retrieved successfully",
+    message: COMMON_MESSAGE.eventListSuccess,
     data: events,
   });
 };
@@ -43,7 +43,7 @@ const getEventById = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Event retrieved successfully",
+    message: COMMON_MESSAGE.eventGetSuccess,
     data: event,
   });
 };
@@ -62,7 +62,7 @@ const updateEvent = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Event updated successfully",
+    message: COMMON_MESSAGE.eventUpdateSuccess,
     data: event,
   });
 };
@@ -77,7 +77,7 @@ const deleteEvent = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Event deleted successfully",
+    message: COMMON_MESSAGE.eventDeleteSuccess,
     data: null,
   });
 };

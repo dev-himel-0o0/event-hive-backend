@@ -1,4 +1,8 @@
-import { BOOKING_STATUS } from "../../constants";
+import {
+  BOOKING_MESSAGE,
+  BOOKING_STATUS,
+  COMMON_MESSAGE,
+} from "../../constants";
 import type { IJwtPayload } from "../../types";
 import { AppError } from "../../utils/app-error";
 import type {
@@ -9,15 +13,6 @@ import type {
   IUserBookingRow,
 } from "./booking.interface";
 import bookingRepository from "./booking.repository";
-
-const EVENT_NOT_FOUND_MESSAGE = "Event not found";
-const OWN_EVENT_MESSAGE = "Organizers cannot book their own events";
-const EVENT_PASSED_MESSAGE = "Event has already passed";
-const INSUFFICIENT_SEATS_MESSAGE =
-  "Insufficient available seats for this event";
-const BOOKING_NOT_FOUND_MESSAGE = "Booking not found";
-const BOOKING_FORBIDDEN_MESSAGE = "You are not allowed to cancel this booking";
-const BOOKING_ALREADY_CANCELLED_MESSAGE = "Booking is already cancelled";
 
 const toIsoString = (value: Date | string): string =>
   value instanceof Date ? value.toISOString() : new Date(value).toISOString();
@@ -56,19 +51,19 @@ const createBooking = async (
   const event = await bookingRepository.findEventById(payload.event_id);
 
   if (!event) {
-    throw new AppError(404, EVENT_NOT_FOUND_MESSAGE);
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
   if (event.organizer_id === user.id) {
-    throw new AppError(403, OWN_EVENT_MESSAGE);
+    throw new AppError(403, BOOKING_MESSAGE.ownEvent);
   }
 
   if (new Date(event.date).getTime() < Date.now()) {
-    throw new AppError(400, EVENT_PASSED_MESSAGE);
+    throw new AppError(400, BOOKING_MESSAGE.eventPassed);
   }
 
   if (event.available_seats < payload.tickets_booked) {
-    throw new AppError(400, INSUFFICIENT_SEATS_MESSAGE);
+    throw new AppError(400, BOOKING_MESSAGE.insufficientSeats);
   }
 
   const result = await bookingRepository.createWithSeatReservation(
@@ -78,11 +73,11 @@ const createBooking = async (
   );
 
   if (result.outcome === "event_not_found") {
-    throw new AppError(404, EVENT_NOT_FOUND_MESSAGE);
+    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
   if (result.outcome === "insufficient_seats") {
-    throw new AppError(400, INSUFFICIENT_SEATS_MESSAGE);
+    throw new AppError(400, BOOKING_MESSAGE.insufficientSeats);
   }
 
   return toBookingResponse(result.booking);
@@ -103,19 +98,19 @@ const cancelBooking = async (
   const booking = await bookingRepository.findById(bookingId);
 
   if (!booking) {
-    throw new AppError(404, BOOKING_NOT_FOUND_MESSAGE);
+    throw new AppError(404, COMMON_MESSAGE.bookingNotFound);
   }
 
   if (booking.attendee_id !== user.id) {
-    throw new AppError(403, BOOKING_FORBIDDEN_MESSAGE);
+    throw new AppError(403, COMMON_MESSAGE.bookingCancelForbidden);
   }
 
   if (booking.status === BOOKING_STATUS.cancelled) {
-    throw new AppError(409, BOOKING_ALREADY_CANCELLED_MESSAGE);
+    throw new AppError(409, BOOKING_MESSAGE.alreadyCancelled);
   }
 
   if (new Date(booking.event_date).getTime() < Date.now()) {
-    throw new AppError(400, EVENT_PASSED_MESSAGE);
+    throw new AppError(400, BOOKING_MESSAGE.eventPassed);
   }
 
   const result = await bookingRepository.cancelWithSeatRestoration(
@@ -124,19 +119,19 @@ const cancelBooking = async (
   );
 
   if (result.outcome === "not_found") {
-    throw new AppError(404, BOOKING_NOT_FOUND_MESSAGE);
+    throw new AppError(404, COMMON_MESSAGE.bookingNotFound);
   }
 
   if (result.outcome === "forbidden") {
-    throw new AppError(403, BOOKING_FORBIDDEN_MESSAGE);
+    throw new AppError(403, COMMON_MESSAGE.bookingCancelForbidden);
   }
 
   if (result.outcome === "already_cancelled") {
-    throw new AppError(409, BOOKING_ALREADY_CANCELLED_MESSAGE);
+    throw new AppError(409, BOOKING_MESSAGE.alreadyCancelled);
   }
 
   if (result.outcome === "event_passed") {
-    throw new AppError(400, EVENT_PASSED_MESSAGE);
+    throw new AppError(400, BOOKING_MESSAGE.eventPassed);
   }
 
   return toBookingResponse(result.booking);

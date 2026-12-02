@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { AUTH_MESSAGE } from "../../constants";
+import {
+  AUTH_MESSAGE,
+  BOOKING_MESSAGE,
+  COMMON_MESSAGE,
+} from "../../constants";
 import { AppError } from "../../utils/app-error";
 import responseHandler from "../../utils/response-handler";
 import type { ICreateBookingPayload } from "./booking.interface";
@@ -17,7 +21,7 @@ const createBooking = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 201,
-    message: "Tickets booked successfully",
+    message: BOOKING_MESSAGE.createSuccess,
     data: booking,
   });
 };
@@ -31,7 +35,7 @@ const getUserBookings = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Bookings retrieved successfully",
+    message: COMMON_MESSAGE.bookingListSuccess,
     data: bookings,
   });
 };
@@ -48,7 +52,7 @@ const cancelBooking = async (req: Request, res: Response) => {
 
   return responseHandler(res, {
     statusCode: 200,
-    message: "Booking cancelled successfully",
+    message: BOOKING_MESSAGE.cancelSuccess,
     data: booking,
   });
 };

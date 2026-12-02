@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, Response } from "express";
 import { ZodError } from "zod";
+import { AUTH_MESSAGE, COMMON_MESSAGE } from "../constants";
 import { AppError, type TErrorDetail } from "../utils/app-error";
 
 type TErrorWithCode = {
@@ -43,7 +44,7 @@ const globalErrorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return sendError(
       res,
       400,
-      "Validation Error",
+      COMMON_MESSAGE.validationError,
       err.issues.map((issue) => ({
         field: issue.path.join(".") || "body",
         message: issue.message,
@@ -54,11 +55,11 @@ const globalErrorHandler: ErrorRequestHandler = (err, req, res, next) => {
   const error = err as TErrorWithCode;
 
   if (error.code === "23505") {
-    return sendError(res, 409, "Email already registered");
+    return sendError(res, 409, AUTH_MESSAGE.emailAlreadyRegistered);
   }
 
   if (error.code === "23503") {
-    return sendError(res, 400, "Invalid reference");
+    return sendError(res, 400, COMMON_MESSAGE.invalidReference);
   }
 
   if (
@@ -66,22 +67,21 @@ const globalErrorHandler: ErrorRequestHandler = (err, req, res, next) => {
     error.code === "23514" ||
     error.code?.startsWith("22")
   ) {
-    return sendError(res, 400, "Invalid data");
+    return sendError(res, 400, COMMON_MESSAGE.invalidData);
   }
 
   if (error.type === "entity.parse.failed") {
-    return sendError(res, 400, "Validation Error", [
+    return sendError(res, 400, COMMON_MESSAGE.validationError, [
       {
         field: "body",
-        message:
-          "Malformed JSON body. Check for trailing commas, single quotes, or missing braces.",
+        message: COMMON_MESSAGE.malformedJsonBody,
       },
     ]);
   }
 
   console.error(`[${req.method} ${req.originalUrl}]`, err);
 
-  return sendError(res, 500, "Internal Server Error");
+  return sendError(res, 500, COMMON_MESSAGE.internalServerError);
 };
 
 export default globalErrorHandler;
