@@ -64,9 +64,9 @@ const createWithSeatReservation = async (
 
     await client.query(
       `UPDATE events
-       SET available_seats = available_seats - $1,
-           updated_at = NOW()
-       WHERE id = $2`,
+        SET available_seats = available_seats - $1,
+        updated_at = NOW()
+        WHERE id = $2`,
       [ticketsBooked, eventId],
     );
 
@@ -193,7 +193,7 @@ const cancelWithSeatRestoration = async (
     const updatedBookingResult = await client.query<IBookingRow>(
       `UPDATE bookings
        SET status = 'cancelled',
-           updated_at = NOW()
+       updated_at = NOW()
        WHERE id = $1
        RETURNING
          id,

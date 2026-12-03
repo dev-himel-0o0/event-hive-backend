@@ -21,8 +21,8 @@ const create = async (payload: {
 
   const result = await pool.query<IUserPublicRow>(
     `INSERT INTO users (name, email, password, role)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id, name, email, role, created_at, updated_at`,
+      VALUES ($1, $2, $3, $4)
+      RETURNING id, name, email, role, created_at, updated_at`,
     [name, email, password, role],
   );
 
