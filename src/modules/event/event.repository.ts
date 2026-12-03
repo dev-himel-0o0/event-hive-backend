@@ -202,32 +202,26 @@ const updateById = async (
 
   if (payload.title !== undefined) addAssignment("title", payload.title);
 
-  if (payload.description !== undefined) {
+  if (payload.description !== undefined)
     addAssignment("description", payload.description);
-  }
 
-  if (payload.category !== undefined) {
+  if (payload.category !== undefined)
     addAssignment("category", payload.category);
-  }
 
   if (payload.date !== undefined) addAssignment("date", payload.date);
 
   if (payload.location !== undefined)
     addAssignment("location", payload.location);
 
-  if (payload.total_seats !== undefined) {
+  if (payload.total_seats !== undefined)
     addAssignment("total_seats", payload.total_seats);
-  }
 
-  if (payload.available_seats !== undefined) {
+  if (payload.available_seats !== undefined)
     addAssignment("available_seats", payload.available_seats);
-  }
 
   if (payload.price !== undefined) addAssignment("price", payload.price);
 
-  if (assignments.length === 0) {
-    throw new Error("No fields to update");
-  }
+  if (assignments.length === 0) throw new Error("No fields to update");
 
   values.push(id);
 
