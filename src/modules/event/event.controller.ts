@@ -75,7 +75,11 @@ const deleteEvent = async (req: Request, res: Response) => {
   }
 
   const id = Number(req.params.id);
-  await eventService.deleteEvent(id, req.user);
+  await eventService.deleteEvent(
+    id,
+    req.user,
+    res.locals.event as IEventWithOrganizerRow | undefined,
+  );
 
   return responseHandler(res, {
     statusCode: 200,

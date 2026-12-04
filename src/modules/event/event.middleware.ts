@@ -7,7 +7,9 @@ import {
 import { AppError } from "../../utils/app-error";
 import eventRepository from "./event.repository";
 
-const authorizeEventOwner: RequestHandler = async (req, res, next) => {
+const authorizeEventOwner = (
+  forbiddenMessage: string,
+): RequestHandler => async (req, res, next) => {
   if (!req.user) {
     throw new AppError(401, AUTH_MESSAGE.missingOrInvalidToken);
   }
@@ -23,7 +25,7 @@ const authorizeEventOwner: RequestHandler = async (req, res, next) => {
     req.user.role !== USER_ROLE.organizer ||
     event.organizer_id !== req.user.id
   ) {
-    throw new AppError(403, COMMON_MESSAGE.eventUpdateForbidden);
+    throw new AppError(403, forbiddenMessage);
   }
 
   res.locals.event = event;

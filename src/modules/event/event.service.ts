@@ -131,14 +131,21 @@ const updateEvent = async (
   return toEventResponse(updatedEvent);
 };
 
-const deleteEvent = async (id: number, user: IJwtPayload): Promise<void> => {
-  const event = await eventRepository.findById(id);
+const deleteEvent = async (
+  id: number,
+  user: IJwtPayload,
+  event?: IEventWithOrganizerRow,
+): Promise<void> => {
+  const existingEvent = event ?? (await eventRepository.findById(id));
 
-  if (!event) {
+  if (!existingEvent) {
     throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
-  if (user.role !== USER_ROLE.organizer || event.organizer_id !== user.id) {
+  if (
+    user.role !== USER_ROLE.organizer ||
+    existingEvent.organizer_id !== user.id
+  ) {
     throw new AppError(403, COMMON_MESSAGE.eventDeleteForbidden);
   }
 
