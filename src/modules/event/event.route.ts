@@ -1,10 +1,15 @@
 import type { Router } from "express";
 import express from "express";
-import { AUTHORIZATION_MESSAGE, USER_ROLE } from "../../constants";
+import {
+  AUTHORIZATION_MESSAGE,
+  COMMON_MESSAGE,
+  USER_ROLE,
+} from "../../constants";
 import authenticate from "../../middleware/auth.middleware";
 import authorize from "../../middleware/role.middleware";
 import validate from "../../middleware/validate.middleware";
 import eventController from "./event.controller";
+import authorizeEventOwner from "./event.middleware";
 import {
   createEventSchema,
   eventIdParamsSchema,
@@ -29,7 +34,10 @@ eventRouter.get(
 eventRouter.patch(
   "/:id",
   authenticate,
-  validate({ params: eventIdParamsSchema, body: updateEventSchema }),
+  authorize([USER_ROLE.organizer], COMMON_MESSAGE.eventUpdateForbidden),
+  validate({ params: eventIdParamsSchema }),
+  authorizeEventOwner,
+  validate({ body: updateEventSchema }),
   eventController.updateEvent,
 );
 

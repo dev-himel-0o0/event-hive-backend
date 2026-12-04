@@ -4,6 +4,7 @@ import { AppError } from "../../utils/app-error";
 import responseHandler from "../../utils/response-handler";
 import type {
   ICreateEventPayload,
+  IEventWithOrganizerRow,
   IGetAllEventsQuery,
   IUpdateEventPayload,
 } from "./event.interface";
@@ -58,6 +59,7 @@ const updateEvent = async (req: Request, res: Response) => {
     id,
     req.body as IUpdateEventPayload,
     req.user,
+    res.locals.event as IEventWithOrganizerRow | undefined,
   );
 
   return responseHandler(res, {

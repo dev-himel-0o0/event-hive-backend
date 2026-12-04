@@ -88,14 +88,18 @@ const updateEvent = async (
   id: number,
   payload: IUpdateEventPayload,
   user: IJwtPayload,
+  event?: IEventWithOrganizerRow,
 ): Promise<IEventResponse> => {
-  const event = await eventRepository.findById(id);
+  const existingEvent = event ?? (await eventRepository.findById(id));
 
-  if (!event) {
+  if (!existingEvent) {
     throw new AppError(404, COMMON_MESSAGE.eventNotFound);
   }
 
-  if (user.role !== USER_ROLE.organizer || event.organizer_id !== user.id) {
+  if (
+    user.role !== USER_ROLE.organizer ||
+    existingEvent.organizer_id !== user.id
+  ) {
     throw new AppError(403, COMMON_MESSAGE.eventUpdateForbidden);
   }
 
