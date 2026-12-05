@@ -89,6 +89,7 @@ export const BOOKING_MESSAGE = {
   ownEvent: "Organizers cannot book their own events",
   eventPassed: "Event has already passed",
   insufficientSeats: "Insufficient available seats for this event",
+  totalPriceTooLarge: "Total price is too large",
   alreadyCancelled: "Booking is already cancelled",
 } as const;
 

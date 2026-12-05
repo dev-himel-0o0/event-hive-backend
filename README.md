@@ -760,7 +760,7 @@ Books one or more tickets for an event. The booking is created with status `conf
 2. If the event's `organizer_id` equals `req.user.id`, return `403` — organizers cannot book their own events.
 3. If the event `date` has already passed, return `400`.
 4. If `available_seats < tickets_booked`, return `400` with `"Insufficient available seats for this event"`.
-5. Calculate `total_price = event.price × tickets_booked`.
+5. Calculate `total_price = event.price × tickets_booked`. If the total would exceed the `NUMERIC(10, 2)` maximum (`99,999,999.99`), return `400` with `"Total price is too large"`.
 6. Decrement `available_seats` and insert the booking record.
 
 **Example request**
@@ -801,6 +801,7 @@ curl -X POST http://localhost:5000/api/v1/bookings \
 | `400`  | Validation failure                            | `"Validation Error"` with field-level `errors`  |
 | `400`  | Not enough available seats                    | `"Insufficient available seats for this event"` |
 | `400`  | Event date has already passed                 | `"Event has already passed"`                    |
+| `400`  | Total price exceeds the storage limit         | `"Total price is too large"`                    |
 | `401`  | Missing, malformed, expired, or invalid token | `"Missing/invalid token"` or `"Token expired"`  |
 | `403`  | Organizer is booking their own event          | `"Organizers cannot book their own events"`     |
 | `404`  | Event does not exist                          | `"Event not found"`                             |

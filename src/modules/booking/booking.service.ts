@@ -14,6 +14,8 @@ import type {
 } from "./booking.interface";
 import bookingRepository from "./booking.repository";
 
+const MAX_BOOKING_TOTAL_PRICE_IN_CENTS = 9_999_999_999;
+
 const toIsoString = (value: Date | string): string =>
   value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 
@@ -66,8 +68,17 @@ const createBooking = async (
     throw new AppError(400, BOOKING_MESSAGE.insufficientSeats);
   }
 
-  const totalPriceInCents =
-    Math.round(Number(event.price) * 100) * payload.tickets_booked;
+  const priceInCents = Math.round(Number(event.price) * 100);
+
+  if (
+    priceInCents > 0 &&
+    payload.tickets_booked >
+      Math.floor(MAX_BOOKING_TOTAL_PRICE_IN_CENTS / priceInCents)
+  ) {
+    throw new AppError(400, BOOKING_MESSAGE.totalPriceTooLarge);
+  }
+
+  const totalPriceInCents = priceInCents * payload.tickets_booked;
   const totalPrice = (totalPriceInCents / 100).toFixed(2);
 
   const booking = await bookingRepository.create({
