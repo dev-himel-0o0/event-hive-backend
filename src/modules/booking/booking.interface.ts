@@ -75,9 +75,4 @@ export interface IUserBookingResponse {
   created_at: string;
 }
 
-export type TBookingCancellationResult =
-  | { outcome: "cancelled"; booking: IBookingRow }
-  | { outcome: "not_found" }
-  | { outcome: "forbidden" }
-  | { outcome: "already_cancelled" }
-  | { outcome: "event_passed" };
+

@@ -868,7 +868,7 @@ Cancels a booking owned by the authenticated user and restores the reserved seat
 2. If the booking's `attendee_id` is not `req.user.id`, return `403`.
 3. If the booking status is already `cancelled`, return `409`.
 4. If the event `date` has already passed, return `400` — a booking cannot be cancelled after the event has started.
-5. Set the booking status to `cancelled` and add `tickets_booked` back to the event's `available_seats` atomically in a database transaction.
+5. Set the booking status to `cancelled` and add `tickets_booked` back to the event's `available_seats`.
 
 **Example request**
 

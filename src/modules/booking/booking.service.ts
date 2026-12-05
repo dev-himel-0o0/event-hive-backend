@@ -110,28 +110,13 @@ const cancelBooking = async (
     throw new AppError(400, BOOKING_MESSAGE.eventPassed);
   }
 
-  const result = await bookingRepository.cancelWithSeatRestoration(
+  const cancelledBooking = await bookingRepository.cancel(
     bookingId,
-    user.id,
+    booking.event_id,
+    booking.tickets_booked,
   );
 
-  if (result.outcome === "not_found") {
-    throw new AppError(404, COMMON_MESSAGE.bookingNotFound);
-  }
-
-  if (result.outcome === "forbidden") {
-    throw new AppError(403, COMMON_MESSAGE.bookingCancelForbidden);
-  }
-
-  if (result.outcome === "already_cancelled") {
-    throw new AppError(409, BOOKING_MESSAGE.alreadyCancelled);
-  }
-
-  if (result.outcome === "event_passed") {
-    throw new AppError(400, BOOKING_MESSAGE.eventPassed);
-  }
-
-  return toBookingResponse(result.booking);
+  return toBookingResponse(cancelledBooking);
 };
 
 const bookingService = {

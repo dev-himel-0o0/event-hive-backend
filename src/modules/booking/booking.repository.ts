@@ -1,12 +1,10 @@
 import { pool } from "../../config/db";
-import { BOOKING_STATUS } from "../../constants";
 import type {
   IBookingEventRow,
   IBookingRow,
   IBookingWithEventDateRow,
   ICreateBookingInput,
   IUserBookingRow,
-  TBookingCancellationResult,
 } from "./booking.interface";
 
 const findEventById = async (
@@ -91,108 +89,47 @@ const findById = async (
   return result.rows[0] ?? null;
 };
 
-const cancelWithSeatRestoration = async (
+const cancel = async (
   bookingId: number,
-  attendeeId: number,
-): Promise<TBookingCancellationResult> => {
-  const client = await pool.connect();
+  eventId: number,
+  ticketsBooked: number,
+): Promise<IBookingRow> => {
+  const bookingResult = await pool.query<IBookingRow>(
+    `UPDATE bookings
+     SET status = 'cancelled',
+     updated_at = NOW()
+     WHERE id = $1
+     RETURNING
+       id,
+       event_id,
+       attendee_id,
+       tickets_booked,
+       total_price,
+       status,
+       created_at,
+       updated_at`,
+    [bookingId],
+  );
 
-  try {
-    await client.query("BEGIN");
+  const booking = bookingResult.rows[0];
 
-    // Lock the booking so two concurrent cancel requests cannot restore seats twice.
-    const bookingResult = await client.query<IBookingWithEventDateRow>(
-      `SELECT
-        b.id,
-        b.event_id,
-        b.attendee_id,
-        b.tickets_booked,
-        b.total_price,
-        b.status,
-        b.created_at,
-        b.updated_at,
-        e.date AS event_date
-      FROM bookings b
-      INNER JOIN events e ON e.id = b.event_id
-      WHERE b.id = $1
-      FOR UPDATE OF b`,
-      [bookingId],
-    );
-
-    const booking = bookingResult.rows[0];
-
-    if (!booking) {
-      await client.query("ROLLBACK");
-      return { outcome: "not_found" };
-    }
-
-    if (booking.attendee_id !== attendeeId) {
-      await client.query("ROLLBACK");
-      return { outcome: "forbidden" };
-    }
-
-    if (booking.status === BOOKING_STATUS.cancelled) {
-      await client.query("ROLLBACK");
-      return { outcome: "already_cancelled" };
-    }
-
-    if (new Date(booking.event_date).getTime() < Date.now()) {
-      await client.query("ROLLBACK");
-      return { outcome: "event_passed" };
-    }
-
-    const updatedBookingResult = await client.query<IBookingRow>(
-      `UPDATE bookings
-       SET status = 'cancelled',
-       updated_at = NOW()
-       WHERE id = $1
-       RETURNING
-         id,
-         event_id,
-         attendee_id,
-         tickets_booked,
-         total_price,
-         status,
-         created_at,
-         updated_at`,
-      [bookingId],
-    );
-
-    const updatedBooking = updatedBookingResult.rows[0];
-
-    if (!updatedBooking) {
-      throw new Error("Booking cancellation failed");
-    }
-
-    const eventUpdateResult = await client.query(
-      `UPDATE events
-       SET available_seats = available_seats + $1,
-           updated_at = NOW()
-       WHERE id = $2`,
-      [booking.tickets_booked, booking.event_id],
-    );
-
-    if ((eventUpdateResult.rowCount ?? 0) === 0) {
-      throw new Error("Event not found while cancelling booking");
-    }
-
-    await client.query("COMMIT");
-
-    return { outcome: "cancelled", booking: updatedBooking };
-  } catch (error) {
-    try {
-      await client.query("ROLLBACK");
-    } catch (rollbackError) {
-      console.error(
-        "Failed to rollback booking cancellation transaction:",
-        rollbackError,
-      );
-    }
-
-    throw error;
-  } finally {
-    client.release();
+  if (!booking) {
+    throw new Error("Booking cancellation failed");
   }
+
+  const eventUpdateResult = await pool.query(
+    `UPDATE events
+     SET available_seats = available_seats + $1,
+         updated_at = NOW()
+     WHERE id = $2`,
+    [ticketsBooked, eventId],
+  );
+
+  if ((eventUpdateResult.rowCount ?? 0) === 0) {
+    throw new Error("Event not found while cancelling booking");
+  }
+
+  return booking;
 };
 
 const findAllByAttendeeId = async (
@@ -223,7 +160,7 @@ const bookingRepository = {
   findEventById,
   create,
   findById,
-  cancelWithSeatRestoration,
+  cancel,
   findAllByAttendeeId,
 };
 
