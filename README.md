@@ -7,6 +7,9 @@
 ![Express](https://img.shields.io/badge/Express-5.x-000000?logo=express&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pg%20Pool-4169E1?logo=postgresql&logoColor=white)
 
+[![Live API](https://img.shields.io/badge/Live%20API-eventhive--api--indol.vercel.app-success?logo=vercel&logoColor=white)](https://eventhive-api-indol.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-devh--himel--0o0%2Feventhive--api-181717?logo=github&logoColor=white)](https://github.com/dev-himel-0o0/eventhive-api)
+
 ## Table of Contents
 
 - [Project Overview](#project-overview)
@@ -58,7 +61,20 @@ route → controller → service → repository
 
 ## Live Deployment
 
-> 🚧 **Pending.** The backend has not been deployed yet. The public deployment URL will be added here once it is available on Render, Railway, or Vercel.
+The API is deployed on **Vercel**, with its PostgreSQL database hosted on **NeonDB**.
+
+| Resource              | URL                                             |
+| :-------------------- | :---------------------------------------------- |
+| **Live API**          | https://eventhive-api-indol.vercel.app/         |
+| **API base URL**      | `https://eventhive-api-indol.vercel.app/api/v1` |
+| **GitHub repository** | https://github.com/dev-himel-0o0/eventhive-api  |
+
+The root route returns the API name, so you can verify the deployment quickly:
+
+```bash
+curl https://eventhive-api-indol.vercel.app/
+# EventHive API
+```
 
 ## Tech Stack
 
@@ -68,6 +84,7 @@ route → controller → service → repository
 | **TypeScript**   | Type safety with `strict: true`                           |
 | **Express 5.x**  | HTTP server and routing                                   |
 | **PostgreSQL**   | Relational database                                       |
+| **NeonDB**       | Hosted PostgreSQL database for the deployed API           |
 | **pg (`Pool`)**  | Native PostgreSQL driver with connection pooling — no ORM |
 | **bcrypt**       | Password hashing (10 salt rounds)                         |
 | **jsonwebtoken** | JWT generation and verification                           |
@@ -258,6 +275,7 @@ JWT_EXPIRES_IN="7d"
 
 ## API Conventions
 
+- **Base URL (production):** `https://eventhive-api-indol.vercel.app/api/v1`
 - **Base URL (local):** `http://localhost:5000/api/v1`
 - **Content-Type:** `application/json`
 - **Authentication header:** protected endpoints accept either form:
@@ -311,6 +329,8 @@ All 10 endpoints are implemented. Protected examples use `$TOKEN`; set it to the
 ```bash
 TOKEN="<JWT_TOKEN>"
 ```
+
+> 🌐 The examples below use the local base URL. To test the live deployment, replace `http://localhost:5000` with `https://eventhive-api-indol.vercel.app`.
 
 ### Endpoint status
 
@@ -967,8 +987,8 @@ Additional behavior:
 - [x] Bookings module — book tickets, list own bookings, cancel booking
 - [x] Seat reservation and restoration
 - [x] Final API documentation for all 10 endpoints
-- [ ] Deployment to Render, Railway, or Vercel
-- [ ] PostgreSQL hosted on NeonDB, Supabase, or Aiven
+- [x] Deployment to Vercel
+- [x] PostgreSQL hosted on NeonDB
 
 ## License
 
