@@ -14,7 +14,9 @@ import type {
 } from "./booking.interface";
 import bookingRepository from "./booking.repository";
 
-const MAX_BOOKING_TOTAL_PRICE_IN_CENTS = 9_999_999_999;
+// Prices are handled as integer minor units (hundredths of a Taka)
+// to keep money calculations exact.
+const MAX_BOOKING_TOTAL_PRICE_IN_MINOR_UNITS = 9_999_999_999;
 
 const toIsoString = (value: Date | string): string =>
   value instanceof Date ? value.toISOString() : new Date(value).toISOString();
@@ -68,18 +70,18 @@ const createBooking = async (
     throw new AppError(400, BOOKING_MESSAGE.insufficientSeats);
   }
 
-  const priceInCents = Math.round(Number(event.price) * 100);
+  const priceInMinorUnits = Math.round(Number(event.price) * 100);
 
   if (
-    priceInCents > 0 &&
+    priceInMinorUnits > 0 &&
     payload.tickets_booked >
-      Math.floor(MAX_BOOKING_TOTAL_PRICE_IN_CENTS / priceInCents)
+      Math.floor(MAX_BOOKING_TOTAL_PRICE_IN_MINOR_UNITS / priceInMinorUnits)
   ) {
     throw new AppError(400, BOOKING_MESSAGE.totalPriceTooLarge);
   }
 
-  const totalPriceInCents = priceInCents * payload.tickets_booked;
-  const totalPrice = (totalPriceInCents / 100).toFixed(2);
+  const totalPriceInMinorUnits = priceInMinorUnits * payload.tickets_booked;
+  const totalPrice = (totalPriceInMinorUnits / 100).toFixed(2);
 
   const booking = await bookingRepository.create({
     event_id: payload.event_id,
