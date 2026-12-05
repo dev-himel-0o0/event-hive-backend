@@ -40,7 +40,7 @@ route → controller → service → repository
 - **Role-based authorization** — organizer-only event creation and ownership checks for event updates and deletion
 - **Events module** — create, list/search, get by id, update, and delete events
 - **Bookings module** — book tickets, list own bookings, and cancel bookings
-- **Seat inventory** — automatic `available_seats` updates, sold-ticket validation, and transaction-safe booking/cancellation
+- **Seat inventory** — automatic `available_seats` updates, sold-ticket validation, and seat reservation/restoration
 - **Business rules** — organizers cannot book their own events; past events cannot be booked or cancelled; events with confirmed bookings cannot be deleted
 - **Request validation** — Zod schemas for request bodies, query parameters, and path parameters
 - **Centralized error handling** — custom `AppError` class and global error middleware
@@ -121,7 +121,7 @@ The application connects to PostgreSQL and creates the following tables with `CR
 | `created_at`     | `TIMESTAMPTZ NOT NULL DEFAULT NOW()`                                                        | Creation timestamp             |
 | `updated_at`     | `TIMESTAMPTZ NOT NULL DEFAULT NOW()`                                                        | Last update timestamp          |
 
-> 📌 `available_seats` is initialized to `total_seats` when an event is created. It is adjusted inside database transactions when tickets are booked or cancelled, and recalculated when `total_seats` is updated.
+> 📌 `available_seats` is initialized to `total_seats` when an event is created. It is adjusted when tickets are booked or cancelled, and recalculated when `total_seats` is updated.
 >
 > 📌 `bookings.event_id` uses `ON DELETE CASCADE`, so any remaining cancelled bookings are removed with their event. The API blocks deletion of events that still have confirmed bookings.
 >
@@ -761,7 +761,7 @@ Books one or more tickets for an event. The booking is created with status `conf
 3. If the event `date` has already passed, return `400`.
 4. If `available_seats < tickets_booked`, return `400` with `"Insufficient available seats for this event"`.
 5. Calculate `total_price = event.price × tickets_booked`.
-6. Decrement `available_seats` and insert the booking record atomically in a database transaction.
+6. Decrement `available_seats` and insert the booking record.
 
 **Example request**
 
@@ -964,7 +964,7 @@ Additional behavior:
 - [x] Role-based authorization middleware
 - [x] Events module — create, list/search, get by id, update, delete
 - [x] Bookings module — book tickets, list own bookings, cancel booking
-- [x] Transaction-safe seat reservation and restoration
+- [x] Seat reservation and restoration
 - [x] Final API documentation for all 10 endpoints
 - [ ] Deployment to Render, Railway, or Vercel
 - [ ] PostgreSQL hosted on NeonDB, Supabase, or Aiven

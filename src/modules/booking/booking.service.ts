@@ -66,21 +66,18 @@ const createBooking = async (
     throw new AppError(400, BOOKING_MESSAGE.insufficientSeats);
   }
 
-  const result = await bookingRepository.createWithSeatReservation(
-    payload.event_id,
-    user.id,
-    payload.tickets_booked,
-  );
+  const totalPriceInCents =
+    Math.round(Number(event.price) * 100) * payload.tickets_booked;
+  const totalPrice = (totalPriceInCents / 100).toFixed(2);
 
-  if (result.outcome === "event_not_found") {
-    throw new AppError(404, COMMON_MESSAGE.eventNotFound);
-  }
+  const booking = await bookingRepository.create({
+    event_id: payload.event_id,
+    attendee_id: user.id,
+    tickets_booked: payload.tickets_booked,
+    total_price: totalPrice,
+  });
 
-  if (result.outcome === "insufficient_seats") {
-    throw new AppError(400, BOOKING_MESSAGE.insufficientSeats);
-  }
-
-  return toBookingResponse(result.booking);
+  return toBookingResponse(booking);
 };
 
 const getUserBookings = async (

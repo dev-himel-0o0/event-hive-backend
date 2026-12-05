@@ -6,6 +6,13 @@ export interface ICreateBookingPayload {
   tickets_booked: number;
 }
 
+export interface ICreateBookingInput {
+  event_id: number;
+  attendee_id: number;
+  tickets_booked: number;
+  total_price: string;
+}
+
 export interface IBookingEventRow extends QueryResultRow {
   id: number;
   organizer_id: number;
@@ -67,11 +74,6 @@ export interface IUserBookingResponse {
   status: TBookingStatus;
   created_at: string;
 }
-
-export type TBookingCreationResult =
-  | { outcome: "created"; booking: IBookingRow }
-  | { outcome: "event_not_found" }
-  | { outcome: "insufficient_seats" };
 
 export type TBookingCancellationResult =
   | { outcome: "cancelled"; booking: IBookingRow }

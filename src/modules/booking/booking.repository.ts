@@ -4,9 +4,9 @@ import type {
   IBookingEventRow,
   IBookingRow,
   IBookingWithEventDateRow,
+  ICreateBookingInput,
   IUserBookingRow,
   TBookingCancellationResult,
-  TBookingCreationResult,
 } from "./booking.interface";
 
 const findEventById = async (
@@ -27,94 +27,45 @@ const findEventById = async (
   return result.rows[0] ?? null;
 };
 
-const createWithSeatReservation = async (
-  eventId: number,
-  attendeeId: number,
-  ticketsBooked: number,
-): Promise<TBookingCreationResult> => {
-  const client = await pool.connect();
+const create = async (payload: ICreateBookingInput): Promise<IBookingRow> => {
+  const { event_id, attendee_id, tickets_booked, total_price } = payload;
 
-  try {
-    await client.query("BEGIN");
+  await pool.query(
+    `UPDATE events
+      SET available_seats = available_seats - $1,
+      updated_at = NOW()
+      WHERE id = $2`,
+    [tickets_booked, event_id],
+  );
 
-    const eventResult = await client.query<IBookingEventRow>(
-      `SELECT
-        id,
-        organizer_id,
-        date,
-        available_seats,
-        price
-      FROM events
-      WHERE id = $1
-      FOR UPDATE`,
-      [eventId],
-    );
+  const result = await pool.query<IBookingRow>(
+    `INSERT INTO bookings (
+      event_id,
+      attendee_id,
+      tickets_booked,
+      total_price,
+      status
+    )
+    VALUES ($1, $2, $3, $4, 'confirmed')
+    RETURNING
+      id,
+      event_id,
+      attendee_id,
+      tickets_booked,
+      total_price,
+      status,
+      created_at,
+      updated_at`,
+    [event_id, attendee_id, tickets_booked, total_price],
+  );
 
-    const event = eventResult.rows[0];
+  const booking = result.rows[0];
 
-    if (!event) {
-      await client.query("ROLLBACK");
-      return { outcome: "event_not_found" };
-    }
-
-    if (event.available_seats < ticketsBooked) {
-      await client.query("ROLLBACK");
-      return { outcome: "insufficient_seats" };
-    }
-
-    await client.query(
-      `UPDATE events
-        SET available_seats = available_seats - $1,
-        updated_at = NOW()
-        WHERE id = $2`,
-      [ticketsBooked, eventId],
-    );
-
-    const totalPriceInCents =
-      Math.round(Number(event.price) * 100) * ticketsBooked;
-    const totalPrice = (totalPriceInCents / 100).toFixed(2);
-
-    const bookingResult = await client.query<IBookingRow>(
-      `INSERT INTO bookings (
-        event_id,
-        attendee_id,
-        tickets_booked,
-        total_price,
-        status
-      )
-      VALUES ($1, $2, $3, $4, 'confirmed')
-      RETURNING
-        id,
-        event_id,
-        attendee_id,
-        tickets_booked,
-        total_price,
-        status,
-        created_at,
-        updated_at`,
-      [eventId, attendeeId, ticketsBooked, totalPrice],
-    );
-
-    const booking = bookingResult.rows[0];
-
-    if (!booking) {
-      throw new Error("Booking creation failed");
-    }
-
-    await client.query("COMMIT");
-
-    return { outcome: "created", booking };
-  } catch (error) {
-    try {
-      await client.query("ROLLBACK");
-    } catch (rollbackError) {
-      console.error("Failed to rollback booking transaction:", rollbackError);
-    }
-
-    throw error;
-  } finally {
-    client.release();
+  if (!booking) {
+    throw new Error("Booking creation failed");
   }
+
+  return booking;
 };
 
 const findById = async (
@@ -270,7 +221,7 @@ const findAllByAttendeeId = async (
 
 const bookingRepository = {
   findEventById,
-  createWithSeatReservation,
+  create,
   findById,
   cancelWithSeatRestoration,
   findAllByAttendeeId,
